@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <style>
@@ -215,7 +215,7 @@
             </svg>
           </div>
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Tasbih Runner</h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Sawab Tap</h1>
             <p class="text-[11px] text-white/65">Zero-difficulty dhikr counter</p>
           </div>
         </div>
@@ -318,61 +318,40 @@
     <div class="w-full max-w-md glass-dark rounded-[28px] p-5 text-white border border-emerald-400/30 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-lg font-extrabold flex items-center gap-2">
-          <span>💚</span> Support Tasbih Runner
+          <span>💚</span> Support Sawab Tap
         </h2>
         <button id="btnCloseContribute" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
+      <!-- Short Support Note -->
+<p class="text-xs sm:text-sm text-emerald-100/90 text-center leading-relaxed bg-emerald-500/10 border border-emerald-400/25 rounded-2xl px-3.5 py-2.5 mb-3.5">
+  Contribute to keep this website free and ad-free for everyone.
+</p>
 
-      <!-- Copyable Support Message -->
-      <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3 mb-3.5">
-        <p id="supportMessageText" class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-          Support this website to help keep it free and ad-free for everyone.
-        </p>
-        <button id="btnCopyMessage" class="mt-2 text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline">
-          Copy message
-        </button>
-      </div>
-
-      <!-- Payee & UPI Details -->
+      <!-- UPI Action Card -->
       <div class="rounded-2xl bg-white/5 border border-white/15 p-3.5 mb-3.5 space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="text-white/60">Payee Name</span>
-          <span class="font-bold text-white">Md kamran Basit</span>
-        </div>
         <div class="flex items-center justify-between gap-2 text-xs">
           <span class="text-white/60">UPI ID</span>
           <div class="flex items-center gap-1.5">
-            <span id="upiIdText" class="font-mono font-bold text-amber-200">mdkamranbasit-1@okicici</span>
-            <button id="btnCopyUpi" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">Copy</button>
+            <span id="upiIdText" class="font-mono font-bold text-amber-200 select-all">mdkamranbasit-1@okicici</span>
+            <button id="btnCopyUpi" type="button" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">Copy</button>
           </div>
         </div>
-        <a id="upiDeepLink" href="upi://pay?pa=mdkamranbasit-1@okicici&pn=Md%20kamran%20Basit&cu=INR" class="mt-1 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
+        <a id="upiDeepLink" href="upi://pay?pa=mdkamranbasit-1@okicici&pn=Sawab%20Tap&cu=INR" class="mt-1 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
           Open UPI App to Contribute
         </a>
       </div>
 
-      <!-- QR Code Section (Inline SVG Placeholder + Local File Upload Preview) -->
-      <div class="rounded-2xl bg-white/5 border border-white/15 p-3.5 mb-3.5 flex flex-col items-center">
-        <div class="w-36 h-36 rounded-2xl bg-white p-2 flex items-center justify-center overflow-hidden mb-2">
-          <img id="qrPreviewImg" src="./qrcode.jpeg" alt="UPI QR Code for mdkamranbasit-1@okicici" class="w-full h-full object-contain" />          <!-- Clean Inline SVG QR Placeholder -->
-          <svg id="qrPlaceholderSvg" viewBox="0 0 120 120" class="w-full h-full text-slate-900" fill="currentColor">
-            <rect x="8" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
-            <rect x="18" y="18" width="12" height="12" rx="2"/>
-            <rect x="80" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
-            <rect x="90" y="18" width="12" height="12" rx="2"/>
-            <rect x="8" y="80" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
-            <rect x="18" y="90" width="12" height="12" rx="2"/>
-            <rect x="50" y="14" width="8" height="8"/><rect x="62" y="26" width="8" height="8"/>
-            <rect x="50" y="50" width="20" height="20" rx="3" fill="#10b981"/>
-            <rect x="84" y="54" width="10" height="10"/><rect x="100" y="72" width="10" height="10"/>
-            <rect x="54" y="84" width="12" height="12"/><rect x="78" y="92" width="14" height="14"/>
-          </svg>
+      <!-- QR Code + UPI ID Card -->
+      <div class="rounded-2xl bg-white/5 border border-white/15 p-3.5 mb-3.5 flex flex-col items-center gap-2.5">
+        <div class="w-36 h-36 rounded-2xl bg-white p-2 flex items-center justify-center overflow-hidden">
+          <img id="qrPreviewImg" src="./qrcode.jpeg" alt="UPI QR Code for mdkamranbasit-1@okicici" class="w-full h-full object-contain" />
         </div>
-        <p class="text-[11px] text-white/60 text-center mb-2">Attach your QR image locally for preview (not uploaded anywhere)</p>
-        <label class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer transition">
-          Upload QR Image
-          <input id="qrFileInput" type="file" accept="image/*" class="hidden" />
-        </label>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-mono font-bold text-amber-200 select-all">mdkamranbasit-1@okicici</span>
+          <button id="btnCopyQrUpi" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">
+            Copy
+          </button>
+        </div>
       </div>
 
       <!-- Future Razorpay Slot -->
@@ -751,7 +730,7 @@
       };
 
       const drawDynamicSky = (cyclePos) => {
-        const p = (cyclePos % 100) / 100; // 0..1
+        const p = (cyclePos % 100) / 100;
         const scaled = p * SKY_STOPS.length;
         const i0 = Math.floor(scaled) % SKY_STOPS.length;
         const i1 = (i0 + 1) % SKY_STOPS.length;
@@ -767,7 +746,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
 
-        // Stars fade in during sunset/night
         const starFactor = p > 0.45 ? Math.min(1, (p - 0.45) * 2.2) : 0.15;
         for (const st of state.stars) {
           const alpha = starFactor * (0.45 + 0.55 * Math.sin(state.time * st.speed + st.twinkle));
@@ -775,7 +753,6 @@
           ctx.beginPath(); ctx.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Celestial body
         const cx = width * 0.78;
         const cy = height * 0.21;
         ctx.fillStyle = 'rgba(254, 240, 138, 0.26)';
@@ -815,7 +792,6 @@
             ctx.beginPath(); ctx.arc(e.x, height - (e.y * 0.85 + 20), e.r, 0, Math.PI * 2); ctx.fill();
           }
         } else {
-          // Calm River
           const riverGrad = ctx.createLinearGradient(0, topY - 12, 0, height);
           riverGrad.addColorStop(0, '#0ea5e9');
           riverGrad.addColorStop(0.5, '#0284c7');
@@ -910,7 +886,6 @@
       };
 
       const drawFX = () => {
-        // Floating lanterns at 33/66/100 milestones
         for (const l of state.lanterns) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, l.alpha);
@@ -938,36 +913,32 @@
       // ============================================================
       // 8. EVENT LISTENERS & CONTRIBUTE MODAL
       // ============================================================
-      const copyToClipboard = (text, feedbackLabel) => {
+      const UPI_ID = 'mdkamranbasit-1@okicici';
+
+      const copyToClipboard = async (text, feedbackLabel) => {
         try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
           document.getElementById('contributeFeedback').textContent = feedbackLabel;
           setTimeout(() => { document.getElementById('contributeFeedback').textContent = ''; }, 2200);
         } catch {}
       };
 
-      document.getElementById('btnCopyMessage').addEventListener('click', () => {
-        copyToClipboard(document.getElementById('supportMessageText').textContent.trim(), 'Message copied!');
+      document.getElementById('btnCopyUpi')?.addEventListener('click', () => {
+        copyToClipboard(UPI_ID, 'UPI ID copied!');
       });
-      document.getElementById('btnCopyUpi').addEventListener('click', () => {
-        copyToClipboard('mdkamranbasit-1@okicici', 'UPI ID copied!');
-      });
-
-      document.getElementById('qrFileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        const img = document.getElementById('qrPreviewImg');
-        img.src = url;
-        img.classList.remove('hidden');
-        document.getElementById('qrPlaceholderSvg').classList.add('hidden');
+      document.getElementById('btnCopyQrUpi')?.addEventListener('click', () => {
+        copyToClipboard(UPI_ID, 'UPI ID copied!');
       });
 
       const openContribute = () => document.getElementById('contributeModal').classList.remove('hidden');
@@ -1037,7 +1008,6 @@
         e.preventDefault(); triggerDhikrJump();
       });
 
-      // Tap-anywhere lower play area support
       canvas.addEventListener('pointerdown', (e) => {
         if (!state.started) return;
         if (!state.tapAnywhere && e.clientY > height * 0.55) return;
