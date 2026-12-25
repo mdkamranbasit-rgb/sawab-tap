@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Sawab Tap is a calm, zero-difficulty tasbih counter and runner game for Alhamdulillah, SubhanAllah, Allahu Akbar, and Sunnah 33-33-34." />
+  <title>Sawab Tap — Easy Tasbih Counter &amp; Runner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      touch-action: manipulation;
+      background-color: #141b2d;
+    }
+
+    .font-arabic {
+      font-family: 'Amiri', serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.34);
+    }
+
+    .dhikr-btn {
+      position: relative;
+      transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.38), inset 0 2px 1px rgba(255, 255, 255, 0.45), 0 6px 0 #047857;
+      touch-action: manipulation;
+    }
+    .dhikr-btn:active, .dhikr-btn.is-pressed {
+      transform: translateY(5px) scale(0.985);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32), inset 0 2px 1px rgba(255, 255, 255, 0.3), 0 1px 0 #047857;
+    }
+
+    .dhikr-btn-amber {
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.38), inset 0 2px 1px rgba(255, 255, 255, 0.45), 0 6px 0 #b45309;
+    }
+    .dhikr-btn-amber:active, .dhikr-btn-amber.is-pressed {
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32), inset 0 2px 1px rgba(255, 255, 255, 0.3), 0 1px 0 #b45309;
+    }
+
+    .dhikr-btn-indigo {
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.38), inset 0 2px 1px rgba(255, 255, 255, 0.45), 0 6px 0 #4338ca;
+    }
+    .dhikr-btn-indigo:active, .dhikr-btn-indigo.is-pressed {
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.32), inset 0 2px 1px rgba(255, 255, 255, 0.3), 0 1px 0 #4338ca;
+    }
+
+    .dhikr-btn-teal {
+      box-shadow: 0 10px 28px rgba(20, 184, 166, 0.38), inset 0 2px 1px rgba(255, 255, 255, 0.45), 0 6px 0 #0f766e;
+    }
+    .dhikr-btn-teal:active, .dhikr-btn-teal.is-pressed {
+      box-shadow: 0 4px 14px rgba(20, 184, 166, 0.32), inset 0 2px 1px rgba(255, 255, 255, 0.3), 0 1px 0 #0f766e;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+    }
+    .milestone-glow {
+      animation: pulseGlow 1.1s ease-out 2;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.92); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -18px) scale(0.96); }
+    }
+    .toast-anim {
+      animation: fadeSlideUp 2.7s ease forwards;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.9rem, env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: max(0.65rem, env(safe-area-inset-top));
+    }
+
+    /* Hide scrollbars on horizontal mode strip */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="relative w-full h-[100dvh] overflow-hidden select-none">
+
+  <!-- Fullscreen Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Non-blocking Milestone Toast -->
+  <div id="milestoneToast" class="hidden pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-30">
+    <div class="glass-dark px-5 py-2.5 rounded-full flex items-center gap-2.5 border border-amber-300/50 shadow-lg">
+      <span class="text-amber-300 text-lg">🏮</span>
+      <span id="milestoneText" class="text-amber-100 font-bold text-sm tracking-wide whitespace-nowrap">MashaAllah! 33 Completed</span>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <header id="hudTop" class="hidden fixed top-0 left-0 right-0 z-20 px-3 sm:px-5 safe-top flex items-start justify-between gap-2 pointer-events-none">
+    <!-- Left: Counter & Stats Card -->
+    <div id="counterCard" class="glass-dark rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto transition-all">
+      <div class="flex flex-col">
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <span class="text-[10px] uppercase tracking-widest text-white/65 font-semibold leading-none">Today</span>
+          <span id="streakBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-200 leading-none">🔥 0d</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="countDisplay" class="text-2xl sm:text-3xl font-extrabold text-white leading-none tabular-nums">0</span>
+          <span id="cycleBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-amber-200 tabular-nums">0 / 33</span>
+        </div>
+        <span id="lifetimeText" class="text-[10px] text-white/55 mt-0.5 tabular-nums">Total: 0</span>
+      </div>
+      <div class="h-9 w-px bg-white/15"></div>
+      <button id="btnReset" title="Reset today's counter" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center text-white/85 transition" aria-label="Reset counter">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Right: Quick Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <!-- Hazard Toggle (Fire / River) -->
+      <button id="btnHazard" title="Toggle Fire / River" class="glass-dark w-10 h-10 rounded-xl hover:bg-white/20 active:scale-95 flex items-center justify-center transition" aria-label="Toggle hazard">
+        <span id="hazardIcon" class="text-lg">🔥</span>
+      </button>
+      <!-- Contribute Button -->
+      <button id="btnContribute" title="Support this website" class="glass-dark h-10 px-2.5 sm:px-3 rounded-xl hover:bg-emerald-500/25 border border-emerald-400/35 active:scale-95 flex items-center gap-1.5 text-emerald-200 text-xs font-bold transition" aria-label="Contribute">
+        <span>💚</span>
+        <span class="hidden sm:inline">Contribute</span>
+      </button>
+      <!-- Menu Button -->
+      <button id="btnMenu" title="Modes, Character & Settings" class="glass-dark h-10 px-3 rounded-xl hover:bg-white/20 active:scale-95 flex items-center gap-1.5 text-white text-xs font-bold transition" aria-label="Open menu">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+        <span class="hidden sm:inline">Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Quick Mode Switcher Strip -->
+  <div id="modeBar" class="hidden fixed top-[84px] sm:top-[18px] left-1/2 -translate-x-1/2 z-20 max-w-[95vw] overflow-x-auto no-scrollbar flex items-center gap-1 glass-dark p-1 rounded-full">
+    <button data-mode="alhamdulillah" class="mode-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap">Alhamdulillah</button>
+    <button data-mode="subhanallah" class="mode-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap">SubhanAllah</button>
+    <button data-mode="allahuakbar" class="mode-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap">Allahu Akbar</button>
+    <button data-mode="sunnah" class="mode-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap">Sunnah 33-33-34</button>
+    <button data-mode="custom" class="mode-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap">Custom</button>
+  </div>
+
+  <!-- Bottom Action Area -->
+  <footer id="hudBottom" class="hidden fixed bottom-0 left-0 right-0 z-20 px-4 safe-bottom flex flex-col items-center pointer-events-none">
+    <div class="flex items-center gap-2 mb-1.5 pointer-events-auto">
+      <span id="phaseBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full glass-dark text-amber-200">Sky: Dawn → Night</span>
+      <button id="btnTapAnywhereToggle" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full glass-dark text-white/80 hover:text-white transition">
+        Tap-Anywhere: <span id="tapAnywhereLabel" class="text-emerald-300">OFF</span>
+      </button>
+    </div>
+    <button id="dhikrButton" class="dhikr-btn pointer-events-auto w-full max-w-md rounded-3xl py-4 sm:py-5 px-6 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+      <span id="btnArabic" class="font-arabic text-2xl sm:text-3xl leading-tight drop-shadow-sm">ٱلْحَمْدُ لِلَّٰهِ</span>
+      <span id="btnLabel" class="text-base sm:text-lg font-extrabold tracking-wide uppercase">Alhamdulillah</span>
+    </button>
+  </footer>
+
+  <!-- Welcome / Menu Modal -->
+  <div id="menuModal" class="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-md glass-dark rounded-[28px] p-5 sm:p-6 text-white border border-white/20 shadow-2xl my-auto">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg animate-float">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a9.9 9.9 0 0 0-1.6.13A8.5 8.5 0 0 1 17 10.5c0 4.69-3.81 8.5-8.5 8.5-.62 0-1.22-.07-1.8-.19A9.97 9.97 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Tasbih Runner</h1>
+            <p class="text-[11px] text-white/65">Zero-difficulty dhikr counter</p>
+          </div>
+        </div>
+        <button id="btnMenuContribute" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
+          💚 Contribute
+        </button>
+      </div>
+
+      <!-- Saved Stats Summary -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5 text-center">
+          <div id="menuTodayCount" class="text-lg font-extrabold text-emerald-300 tabular-nums">0</div>
+          <div class="text-[10px] uppercase tracking-wider text-white/60">Today</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5 text-center">
+          <div id="menuLifetimeCount" class="text-lg font-extrabold text-amber-300 tabular-nums">0</div>
+          <div class="text-[10px] uppercase tracking-wider text-white/60">Lifetime</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5 text-center">
+          <div id="menuStreakCount" class="text-lg font-extrabold text-sky-300 tabular-nums">0d</div>
+          <div class="text-[10px] uppercase tracking-wider text-white/60">Streak</div>
+        </div>
+      </div>
+
+      <!-- Mode Selection -->
+      <div class="mb-3.5">
+        <label class="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">1. Choose Mode</label>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-select-mode="alhamdulillah" class="select-mode-card p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-left transition">
+            <div class="font-bold text-xs">Alhamdulillah</div>
+            <div class="font-arabic text-base text-emerald-200 leading-tight">ٱلْحَمْدُ لِلَّٰهِ</div>
+          </button>
+          <button data-select-mode="subhanallah" class="select-mode-card p-2.5 rounded-xl border-2 border-white/15 bg-white/5 text-left transition">
+            <div class="font-bold text-xs">SubhanAllah</div>
+            <div class="font-arabic text-base text-amber-200 leading-tight">سُبْحَانَ ٱللَّٰهِ</div>
+          </button>
+          <button data-select-mode="allahuakbar" class="select-mode-card p-2.5 rounded-xl border-2 border-white/15 bg-white/5 text-left transition">
+            <div class="font-bold text-xs">Allahu Akbar</div>
+            <div class="font-arabic text-base text-indigo-200 leading-tight">ٱللَّٰهُ أَكْبَرُ</div>
+          </button>
+          <button data-select-mode="sunnah" class="select-mode-card p-2.5 rounded-xl border-2 border-white/15 bg-white/5 text-left transition">
+            <div class="font-bold text-xs">Sunnah Cycle</div>
+            <div class="text-[10px] text-teal-200 leading-tight mt-0.5">33 → 33 → 34 (100)</div>
+          </button>
+          <button data-select-mode="custom" class="select-mode-card col-span-2 p-2.5 rounded-xl border-2 border-white/15 bg-white/5 flex items-center justify-between transition">
+            <div class="font-bold text-xs">Custom Dhikr</div>
+            <div class="text-[10px] text-white/65">Your own text &amp; target</div>
+          </button>
+        </div>
+
+        <!-- Custom Dhikr Inputs -->
+        <div id="customDhikrPanel" class="hidden mt-2 p-3 rounded-2xl bg-white/5 border border-white/15 space-y-2">
+          <input id="customTextInput" type="text" maxlength="40" placeholder="e.g., Astaghfirullah" class="w-full px-3 py-2 rounded-xl bg-slate-900/80 border border-white/20 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+          <div class="flex items-center gap-2">
+            <input id="customTargetInput" type="number" min="0" max="10000" placeholder="Optional target (e.g. 100)" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/20 text-xs text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+            <button data-target-preset="33" class="preset-target px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">33</button>
+            <button data-target-preset="100" class="preset-target px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">100</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Character Selection -->
+      <div class="mb-3.5">
+        <label class="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">2. Choose Character</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-select-char="boy" class="select-char-card p-2.5 rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 flex items-center justify-center gap-2 transition">
+            <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="22" r="11" fill="#F6C9A0"/>
+              <path d="M21 19c0-7 5-11 11-11s11 4 11 11H21z" fill="#FFFFFF"/>
+              <path d="M22 34h20l3 22H19l3-22z" fill="#F8FAFC"/>
+            </svg>
+            <span class="font-bold text-sm">Boy</span>
+          </button>
+          <button data-select-char="girl" class="select-char-card p-2.5 rounded-2xl border-2 border-white/15 bg-white/5 flex items-center justify-center gap-2 transition">
+            <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+              <path d="M18 28c0-10 6-18 14-18s14 8 14 18v12H18V28z" fill="#2DD4BF"/>
+              <circle cx="32" cy="24" r="9.5" fill="#F6C9A0"/>
+              <path d="M20 35h24l4 21H16l4-21z" fill="#14B8A6"/>
+            </svg>
+            <span class="font-bold text-sm">Girl</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Comfort Toggles -->
+      <div class="grid grid-cols-3 gap-1.5 mb-4 text-[11px] font-bold">
+        <button id="menuHazardToggle" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition">🔥 Fire</button>
+        <button id="menuTapToggle" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition">👆 Tap-Any: OFF</button>
+        <button id="menuHapticToggle" class="py-2 px-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 transition">📳 Haptic: ON</button>
+      </div>
+
+      <button id="btnStart" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/30 active:scale-[0.98] transition">
+        Start Peaceful Run
+      </button>
+    </div>
+  </div>
+
+  <!-- Contribute / Support Modal -->
+  <div id="contributeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-md glass-dark rounded-[28px] p-5 text-white border border-emerald-400/30 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold flex items-center gap-2">
+          <span>💚</span> Support Tasbih Runner
+        </h2>
+        <button id="btnCloseContribute" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+
+      <!-- Copyable Support Message -->
+      <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3 mb-3.5">
+        <p id="supportMessageText" class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+          Support this website to help keep it free and ad-free for everyone.
+        </p>
+        <button id="btnCopyMessage" class="mt-2 text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline">
+          Copy message
+        </button>
+      </div>
+
+      <!-- Payee & UPI Details -->
+      <div class="rounded-2xl bg-white/5 border border-white/15 p-3.5 mb-3.5 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-white/60">Payee Name</span>
+          <span class="font-bold text-white">Md kamran Basit</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="text-white/60">UPI ID</span>
+          <div class="flex items-center gap-1.5">
+            <span id="upiIdText" class="font-mono font-bold text-amber-200">mdkamranbasit-1@okicici</span>
+            <button id="btnCopyUpi" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">Copy</button>
+          </div>
+        </div>
+        <a id="upiDeepLink" href="upi://pay?pa=mdkamranbasit-1@okicici&pn=Md%20kamran%20Basit&cu=INR" class="mt-1 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
+          Open UPI App to Contribute
+        </a>
+      </div>
+
+      <!-- QR Code Section (Inline SVG Placeholder + Local File Upload Preview) -->
+      <div class="rounded-2xl bg-white/5 border border-white/15 p-3.5 mb-3.5 flex flex-col items-center">
+        <div class="w-36 h-36 rounded-2xl bg-white p-2 flex items-center justify-center overflow-hidden mb-2">
+          <img id="qrPreviewImg" src="./qrcode.jpeg" alt="UPI QR Code for mdkamranbasit-1@okicici" class="w-full h-full object-contain" />          <!-- Clean Inline SVG QR Placeholder -->
+          <svg id="qrPlaceholderSvg" viewBox="0 0 120 120" class="w-full h-full text-slate-900" fill="currentColor">
+            <rect x="8" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="18" y="18" width="12" height="12" rx="2"/>
+            <rect x="80" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="90" y="18" width="12" height="12" rx="2"/>
+            <rect x="8" y="80" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="18" y="90" width="12" height="12" rx="2"/>
+            <rect x="50" y="14" width="8" height="8"/><rect x="62" y="26" width="8" height="8"/>
+            <rect x="50" y="50" width="20" height="20" rx="3" fill="#10b981"/>
+            <rect x="84" y="54" width="10" height="10"/><rect x="100" y="72" width="10" height="10"/>
+            <rect x="54" y="84" width="12" height="12"/><rect x="78" y="92" width="14" height="14"/>
+          </svg>
+        </div>
+        <p class="text-[11px] text-white/60 text-center mb-2">Attach your QR image locally for preview (not uploaded anywhere)</p>
+        <label class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer transition">
+          Upload QR Image
+          <input id="qrFileInput" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Future Razorpay Slot -->
+      <div class="rounded-xl border border-dashed border-white/25 bg-white/5 p-2.5 text-center text-[11px] text-white/60">
+        Razorpay Checkout Slot — Coming soon (planned for future release)
+      </div>
+
+      <p id="contributeFeedback" class="text-center text-xs text-emerald-300 font-bold mt-2.5 h-4"></p>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="w-full max-w-xs glass-dark rounded-3xl p-5 text-center text-white border border-white/20 shadow-2xl">
+      <h2 class="text-lg font-bold mb-1">Reset Today's Count?</h2>
+      <p class="text-xs text-white/70 mb-5">Today's count (<span id="resetCountPreview" class="font-bold text-white">0</span>) resets to zero. Lifetime total stays saved.</p>
+      <div class="flex gap-2.5">
+        <button id="btnCancelReset" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-semibold text-sm transition">Cancel</button>
+        <button id="btnConfirmReset" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 font-bold text-sm transition">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. CONSTANTS & STORAGE HELPERS
+      // ============================================================
+      const FIXED_MODES = {
+        alhamdulillah: { label: 'Alhamdulillah', arabic: 'ٱلْحَمْدُ لِلَّٰهِ', grad: 'from-emerald-400 to-emerald-600', shadow: 'dhikr-btn', pill: 'bg-emerald-500 text-white', particle: '#6ee7b7', glow: 'rgba(16,185,129,0.45)' },
+        subhanallah:   { label: 'SubhanAllah',   arabic: 'سُبْحَانَ ٱللَّٰهِ', grad: 'from-amber-400 to-amber-600',   shadow: 'dhikr-btn dhikr-btn-amber', pill: 'bg-amber-500 text-slate-950', particle: '#fde68a', glow: 'rgba(245,158,11,0.45)' },
+        allahuakbar:   { label: 'Allahu Akbar',  arabic: 'ٱللَّٰهُ أَكْبَرُ', grad: 'from-indigo-400 to-indigo-600', shadow: 'dhikr-btn dhikr-btn-indigo', pill: 'bg-indigo-500 text-white', particle: '#c7d2fe', glow: 'rgba(99,102,241,0.45)' }
+      };
+
+      const getTodayKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+
+      const getYesterdayKey = () => {
+        const d = new Date(Date.now() - 86400000);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+
+      const loadJSON = (key, fallback) => {
+        try {
+          const raw = localStorage.getItem('tasbih_v2_' + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+      };
+
+      const saveJSON = (key, val) => {
+        try { localStorage.setItem('tasbih_v2_' + key, JSON.stringify(val)); } catch {}
+      };
+
+      // Persistent history
+      const history = loadJSON('history', {
+        todayKey: getTodayKey(),
+        todayCount: 0,
+        lifetimeCount: 0,
+        streak: 0,
+        lastActiveKey: null
+      });
+
+      const normalizeHistoryForToday = () => {
+        const today = getTodayKey();
+        if (history.todayKey !== today) {
+          if (history.todayCount > 0) {
+            history.lastActiveKey = history.todayKey;
+          }
+          if (history.lastActiveKey === getYesterdayKey()) {
+            // Keep streak alive
+          } else if (history.lastActiveKey !== today && history.todayCount === 0) {
+            history.streak = 0;
+          }
+          history.todayKey = today;
+          history.todayCount = 0;
+          saveJSON('history', history);
+        }
+      };
+      normalizeHistoryForToday();
+
+      const state = {
+        started: false,
+        mode: loadJSON('mode', 'alhamdulillah'),
+        character: loadJSON('character', 'boy'),
+        hazard: loadJSON('hazard', 'fire'), // 'fire' | 'river'
+        tapAnywhere: loadJSON('tapAnywhere', false),
+        haptic: loadJSON('haptic', true),
+        customText: loadJSON('customText', 'Astaghfirullah'),
+        customTarget: loadJSON('customTarget', 100),
+        // World & Jump
+        time: 0,
+        worldX: 0,
+        targetWorldX: 0,
+        stoneSpacing: 210,
+        stoneWidth: 110,
+        stoneHeight: 34,
+        currentStoneIndex: 0,
+        isJumping: false,
+        jumpProgress: 0,
+        jumpDuration: 0.41,
+        jumpStartX: 0,
+        jumpEndX: 0,
+        jumpHeight: 116,
+        queuedJumps: 0,
+        // FX
+        particles: [],
+        lanterns: [],
+        floatingTexts: [],
+        embers: [],
+        stars: [],
+        clouds: []
+      };
+
+      // ============================================================
+      // 2. CANVAS & ENVIRONMENT SEEDING
+      // ============================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      const resize = () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        state.stoneSpacing = width < 520 ? 178 : 215;
+        state.stoneWidth = width < 520 ? 94 : 112;
+      };
+      window.addEventListener('resize', resize);
+      resize();
+
+      const seedEnv = () => {
+        state.stars = Array.from({ length: 65 }, () => ({
+          x: Math.random(), y: Math.random() * 0.55,
+          r: 0.8 + Math.random() * 1.8, twinkle: Math.random() * Math.PI * 2, speed: 0.8 + Math.random() * 1.5
+        }));
+        state.clouds = Array.from({ length: 7 }, () => ({
+          x: Math.random() * 1400, y: 0.14 + Math.random() * 0.26,
+          scale: 0.65 + Math.random() * 0.7, speed: 6 + Math.random() * 9
+        }));
+        state.embers = Array.from({ length: 36 }, () => ({
+          x: Math.random() * width, y: Math.random() * 120,
+          vy: 18 + Math.random() * 32, vx: (Math.random() - 0.5) * 14,
+          r: 1.5 + Math.random() * 2.5, life: Math.random()
+        }));
+      };
+      seedEnv();
+
+      // ============================================================
+      // 3. ACTIVE DHIKR RESOLVER (Includes Sunnah 33-33-34 & Custom)
+      // ============================================================
+      const getActiveDhikr = () => {
+        if (state.mode === 'sunnah') {
+          const pos = history.todayCount % 100;
+          if (pos < 33) {
+            return { ...FIXED_MODES.subhanallah, phaseLabel: `Sunnah Phase 1/3 • ${pos + 1}/33`, cycleMax: 33, cycleCur: pos + 1 };
+          }
+          if (pos < 66) {
+            const c = pos - 33 + 1;
+            return { ...FIXED_MODES.alhamdulillah, phaseLabel: `Sunnah Phase 2/3 • ${c}/33`, cycleMax: 33, cycleCur: c };
+          }
+          const c = pos - 66 + 1;
+          return { ...FIXED_MODES.allahuakbar, phaseLabel: `Sunnah Phase 3/3 • ${c}/34`, cycleMax: 34, cycleCur: c };
+        }
+        if (state.mode === 'custom') {
+          const target = Number(state.customTarget) > 0 ? Number(state.customTarget) : 33;
+          const cur = ((history.todayCount - 1) % target) + (history.todayCount > 0 ? 1 : 0);
+          return {
+            label: state.customText || 'Custom Dhikr',
+            arabic: 'ذِكْرٌ',
+            grad: 'from-teal-400 to-emerald-600',
+            shadow: 'dhikr-btn dhikr-btn-teal',
+            pill: 'bg-teal-400 text-slate-950',
+            particle: '#5eead4',
+            glow: 'rgba(20,184,166,0.45)',
+            phaseLabel: Number(state.customTarget) > 0 ? `Target: ${target}` : 'Open Counter',
+            cycleMax: target,
+            cycleCur: history.todayCount === 0 ? 0 : cur
+          };
+        }
+        const m = FIXED_MODES[state.mode] || FIXED_MODES.alhamdulillah;
+        const cur = history.todayCount === 0 ? 0 : ((history.todayCount - 1) % 33) + 1;
+        return { ...m, phaseLabel: 'Tasbih Cycle', cycleMax: 33, cycleCur: cur };
+      };
+
+      // ============================================================
+      // 4. HAPTICS & UI SYNC
+      // ============================================================
+      const triggerHaptic = (isMilestone) => {
+        if (!state.haptic || !navigator.vibrate) return;
+        try {
+          if (isMilestone) navigator.vibrate([45, 70, 55]);
+          else navigator.vibrate(18);
+        } catch {}
+      };
+
+      const syncUI = () => {
+        const d = getActiveDhikr();
+        document.getElementById('countDisplay').textContent = history.todayCount;
+        document.getElementById('cycleBadge').textContent = `${d.cycleCur} / ${d.cycleMax}`;
+        document.getElementById('lifetimeText').textContent = `Total: ${history.lifetimeCount}`;
+        document.getElementById('streakBadge').textContent = `🔥 ${history.streak}d`;
+
+        document.getElementById('menuTodayCount').textContent = history.todayCount;
+        document.getElementById('menuLifetimeCount').textContent = history.lifetimeCount;
+        document.getElementById('menuStreakCount').textContent = `${history.streak}d`;
+
+        const btn = document.getElementById('dhikrButton');
+        btn.className = `${d.shadow} pointer-events-auto w-full max-w-md rounded-3xl py-4 sm:py-5 px-6 bg-gradient-to-b ${d.grad} text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer`;
+        document.getElementById('btnArabic').textContent = d.arabic;
+        document.getElementById('btnLabel').textContent = d.label;
+
+        const skyStage = getSkyStageName(history.todayCount % 100);
+        document.getElementById('phaseBadge').textContent = `${d.phaseLabel} • ${skyStage}`;
+
+        document.querySelectorAll('.mode-pill').forEach(p => {
+          p.className = p.dataset.mode === state.mode
+            ? `mode-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap shadow ${d.pill}`
+            : 'mode-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap text-white/75 hover:text-white';
+        });
+
+        document.querySelectorAll('.select-mode-card').forEach(card => {
+          const active = card.dataset.selectMode === state.mode;
+          card.classList.toggle('border-emerald-400', active);
+          card.classList.toggle('bg-emerald-500/20', active);
+          card.classList.toggle('border-white/15', !active);
+          card.classList.toggle('bg-white/5', !active);
+        });
+
+        document.getElementById('customDhikrPanel').classList.toggle('hidden', state.mode !== 'custom');
+        document.getElementById('customTextInput').value = state.customText;
+        document.getElementById('customTargetInput').value = state.customTarget || '';
+
+        document.querySelectorAll('.select-char-card').forEach(card => {
+          const active = card.dataset.selectChar === state.character;
+          card.classList.toggle('border-emerald-400', active);
+          card.classList.toggle('bg-emerald-500/20', active);
+          card.classList.toggle('border-white/15', !active);
+          card.classList.toggle('bg-white/5', !active);
+        });
+
+        const isFire = state.hazard === 'fire';
+        document.getElementById('hazardIcon').textContent = isFire ? '🔥' : '🌊';
+        document.getElementById('menuHazardToggle').textContent = isFire ? '🔥 Fire' : '🌊 River';
+
+        document.getElementById('tapAnywhereLabel').textContent = state.tapAnywhere ? 'ON' : 'OFF';
+        document.getElementById('menuTapToggle').textContent = `👆 Tap-Any: ${state.tapAnywhere ? 'ON' : 'OFF'}`;
+        document.getElementById('menuHapticToggle').textContent = `📳 Haptic: ${state.haptic ? 'ON' : 'OFF'}`;
+
+        if (state.started) document.getElementById('btnStart').textContent = 'Continue Run';
+      };
+
+      const showMilestoneToast = (msg) => {
+        const toast = document.getElementById('milestoneToast');
+        document.getElementById('milestoneText').textContent = msg;
+        toast.classList.remove('hidden', 'toast-anim');
+        void toast.offsetWidth;
+        toast.classList.add('toast-anim');
+        const card = document.getElementById('counterCard');
+        card.classList.remove('milestone-glow');
+        void card.offsetWidth;
+        card.classList.add('milestone-glow');
+      };
+
+      // ============================================================
+      // 5. GAMEPLAY JUMP & MILESTONES
+      // ============================================================
+      const getGroundY = () => Math.min(height * 0.63, height - 210);
+      const getAnchorX = () => width < 520 ? width * 0.28 : width * 0.32;
+
+      const spawnLanterns = (count = 7) => {
+        for (let i = 0; i < count; i++) {
+          state.lanterns.push({
+            x: 60 + Math.random() * (width - 120),
+            y: height * 0.62 + Math.random() * 60,
+            vy: -34 - Math.random() * 28,
+            sway: Math.random() * Math.PI * 2,
+            size: 11 + Math.random() * 7,
+            alpha: 1
+          });
+        }
+      };
+
+      const spawnSparkles = (x, y, color, count = 14) => {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const speed = 45 + Math.random() * 90;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            r: 2.4 + Math.random() * 3.2,
+            color, alpha: 1, life: 0.6 + Math.random() * 0.3
+          });
+        }
+      };
+
+      const triggerDhikrJump = () => {
+        if (!state.started) return;
+        normalizeHistoryForToday();
+
+        if (history.todayCount === 0) {
+          history.streak = Math.max(1, history.streak + (history.lastActiveKey === getYesterdayKey() ? 1 : history.streak === 0 ? 1 : 0));
+        }
+        history.todayCount += 1;
+        history.lifetimeCount += 1;
+        saveJSON('history', history);
+
+        const is33or66 = history.todayCount % 33 === 0 && history.todayCount % 100 !== 0;
+        const is100 = history.todayCount % 100 === 0;
+        const isMilestone = is33or66 || is100;
+
+        triggerHaptic(isMilestone);
+        if (is100) {
+          showMilestoneToast(`SubhanAllah! ${history.todayCount} Completed`);
+          spawnLanterns(10);
+        } else if (is33or66) {
+          showMilestoneToast(`MashaAllah! ${history.todayCount} Completed`);
+          spawnLanterns(6);
+        }
+
+        const btn = document.getElementById('dhikrButton');
+        btn.classList.add('is-pressed');
+        setTimeout(() => btn.classList.remove('is-pressed'), 100);
+
+        if (!state.isJumping) {
+          startNextJump();
+        } else if (state.queuedJumps < 2) {
+          state.queuedJumps += 1;
+        }
+
+        const d = getActiveDhikr();
+        spawnSparkles(getAnchorX(), getGroundY() - 8, '#fde68a', isMilestone ? 26 : 12);
+        state.floatingTexts.push({
+          x: getAnchorX() + (Math.random() - 0.5) * 24,
+          y: getGroundY() - 95,
+          text: isMilestone ? '+1 ✨' : '+1',
+          color: d.particle,
+          alpha: 1,
+          life: 0.85
+        });
+
+        syncUI();
+      };
+
+      const startNextJump = () => {
+        state.isJumping = true;
+        state.jumpProgress = 0;
+        state.jumpStartX = state.currentStoneIndex * state.stoneSpacing;
+        state.currentStoneIndex += 1;
+        state.jumpEndX = state.currentStoneIndex * state.stoneSpacing;
+        state.targetWorldX = state.jumpEndX;
+      };
+
+      // ============================================================
+      // 6. DYNAMIC SKY PROGRESSION (1 -> 100)
+      // ============================================================
+      const SKY_STOPS = [
+        { name: 'Dawn',  top: [30, 27, 75],   mid: [190, 90, 120],  bot: [253, 186, 116] },
+        { name: 'Day',   top: [2, 132, 199], mid: [56, 189, 248],  bot: [254, 243, 199] },
+        { name: 'Sunset',top: [49, 27, 82],  mid: [157, 48, 92],   bot: [245, 158, 11]  },
+        { name: 'Night', top: [9, 13, 26],   mid: [20, 31, 61],    bot: [42, 60, 102]   }
+      ];
+
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const lerpRGB = (c1, c2, t) => `rgb(${Math.round(lerp(c1[0], c2[0], t))},${Math.round(lerp(c1[1], c2[1], t))},${Math.round(lerp(c1[2], c2[2], t))})`;
+
+      const getSkyStageName = (cyclePos) => {
+        const idx = Math.min(3, Math.floor((cyclePos / 100) * 4));
+        return SKY_STOPS[idx].name;
+      };
+
+      const drawDynamicSky = (cyclePos) => {
+        const p = (cyclePos % 100) / 100; // 0..1
+        const scaled = p * SKY_STOPS.length;
+        const i0 = Math.floor(scaled) % SKY_STOPS.length;
+        const i1 = (i0 + 1) % SKY_STOPS.length;
+        const t = scaled - Math.floor(scaled);
+
+        const s0 = SKY_STOPS[i0];
+        const s1 = SKY_STOPS[i1];
+
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, lerpRGB(s0.top, s1.top, t));
+        grad.addColorStop(0.56, lerpRGB(s0.mid, s1.mid, t));
+        grad.addColorStop(1, lerpRGB(s0.bot, s1.bot, t));
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Stars fade in during sunset/night
+        const starFactor = p > 0.45 ? Math.min(1, (p - 0.45) * 2.2) : 0.15;
+        for (const st of state.stars) {
+          const alpha = starFactor * (0.45 + 0.55 * Math.sin(state.time * st.speed + st.twinkle));
+          ctx.fillStyle = `rgba(255,250,235,${alpha})`;
+          ctx.beginPath(); ctx.arc(st.x * width, st.y * height, st.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Celestial body
+        const cx = width * 0.78;
+        const cy = height * 0.21;
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.26)';
+        ctx.beginPath(); ctx.arc(cx, cy, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
+      };
+
+      // ============================================================
+      // 7. HAZARD DRAWING (Fire vs Calm River)
+      // ============================================================
+      const drawHazard = (groundY) => {
+        const topY = groundY + state.stoneHeight + 18;
+        if (state.hazard === 'fire') {
+          const glow = ctx.createLinearGradient(0, topY - 70, 0, height);
+          glow.addColorStop(0, 'rgba(249,115,22,0)');
+          glow.addColorStop(0.6, 'rgba(249,115,22,0.32)');
+          glow.addColorStop(1, 'rgba(185,28,28,0.88)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, topY - 70, width, height - (topY - 70));
+
+          const wave = (off, amp, spd, color) => {
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.moveTo(0, height);
+            for (let x = 0; x <= width + 18; x += 18) {
+              const y = topY + off + Math.sin((x + state.worldX * 0.9) * 0.045 + state.time * spd) * amp;
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(width, height); ctx.closePath(); ctx.fill();
+          };
+          wave(-8, 12, 4.2, '#ea580c');
+          wave(6, 10, 5.5, '#f97316');
+          wave(20, 8, 6.8, '#fbbf24');
+
+          for (const e of state.embers) {
+            ctx.fillStyle = `rgba(254,215,170,${Math.max(0, 1 - e.life) * 0.85})`;
+            ctx.beginPath(); ctx.arc(e.x, height - (e.y * 0.85 + 20), e.r, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          // Calm River
+          const riverGrad = ctx.createLinearGradient(0, topY - 12, 0, height);
+          riverGrad.addColorStop(0, '#0ea5e9');
+          riverGrad.addColorStop(0.5, '#0284c7');
+          riverGrad.addColorStop(1, '#0f172a');
+          ctx.fillStyle = riverGrad;
+          ctx.fillRect(0, topY - 12, width, height - (topY - 12));
+
+          ctx.strokeStyle = 'rgba(224,242,254,0.35)';
+          ctx.lineWidth = 2.5;
+          for (let r = 0; r < 4; r++) {
+            const ry = topY + 14 + r * 28;
+            ctx.beginPath();
+            for (let x = 0; x <= width + 24; x += 24) {
+              const wy = ry + Math.sin((x + state.worldX * 0.4) * 0.03 + state.time * (1.8 + r * 0.3)) * 5;
+              if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+            }
+            ctx.stroke();
+          }
+        }
+      };
+
+      const roundRect = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+
+      const drawStones = (groundY) => {
+        const anchorX = getAnchorX();
+        const firstIdx = Math.floor((state.worldX - anchorX - 160) / state.stoneSpacing);
+        const lastIdx = Math.ceil((state.worldX + (width - anchorX) + 160) / state.stoneSpacing);
+        const d = getActiveDhikr();
+
+        for (let i = firstIdx; i <= lastIdx; i++) {
+          const sx = anchorX + (i * state.stoneSpacing - state.worldX);
+          const sw = state.stoneWidth;
+          const sh = state.stoneHeight;
+          const isCurrent = i === state.currentStoneIndex && !state.isJumping;
+
+          if (isCurrent) {
+            ctx.fillStyle = d.glow;
+            ctx.beginPath(); ctx.ellipse(sx, groundY + 4, sw * 0.56, 13, 0, 0, Math.PI * 2); ctx.fill();
+          }
+
+          const grad = ctx.createLinearGradient(sx, groundY, sx, groundY + sh);
+          grad.addColorStop(0, '#cbd5e1');
+          grad.addColorStop(0.6, '#64748b');
+          grad.addColorStop(1, state.hazard === 'fire' ? '#b45309' : '#0369a1');
+          ctx.fillStyle = grad;
+          roundRect(sx - sw / 2, groundY, sw, sh, 12); ctx.fill();
+
+          ctx.fillStyle = isCurrent ? '#34d399' : '#10b981';
+          roundRect(sx - sw / 2 + 2, groundY, sw - 4, 10, 8); ctx.fill();
+        }
+      };
+
+      const drawCharacter = (x, y, isJumping) => {
+        ctx.save();
+        ctx.translate(x, y);
+        const cycle = state.time * 10;
+        const bob = isJumping ? 0 : Math.abs(Math.sin(cycle)) * -5;
+        ctx.translate(0, bob);
+        ctx.rotate(isJumping ? 0.14 : 0.05);
+
+        const legSwing = isJumping ? 0.55 : Math.sin(cycle) * 0.55;
+        ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = '#334155';
+        ctx.save(); ctx.translate(-3, -18); ctx.rotate(-legSwing); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 15); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(3, -18); ctx.rotate(legSwing);  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 15); ctx.stroke(); ctx.restore();
+
+        if (state.character === 'boy') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.moveTo(-12, -46); ctx.lineTo(12, -46); ctx.lineTo(15, -14); ctx.lineTo(-15, -14); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f6c9a0';
+          ctx.beginPath(); ctx.arc(0, -58, 12.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, -61, 12.6, Math.PI, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(4.5, -57, 1.9, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#14b8a6';
+          ctx.beginPath(); ctx.moveTo(-12, -45); ctx.lineTo(12, -45); ctx.lineTo(19, -12); ctx.lineTo(-19, -12); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#2dd4bf';
+          ctx.beginPath(); ctx.arc(-1, -57, 14.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f6c9a0';
+          ctx.beginPath(); ctx.arc(3.5, -56, 9.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(6.8, -56.5, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const drawFX = () => {
+        // Floating lanterns at 33/66/100 milestones
+        for (const l of state.lanterns) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, l.alpha);
+          ctx.fillStyle = 'rgba(251,191,36,0.35)';
+          ctx.beginPath(); ctx.arc(l.x, l.y, l.size * 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f59e0b';
+          roundRect(l.x - l.size * 0.5, l.y - l.size * 0.65, l.size, l.size * 1.3, 4); ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(l.x, l.y, l.size * 0.28, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        for (const p of state.particles) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+
+        for (const ft of state.floatingTexts) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, ft.alpha);
+          ctx.font = '800 22px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+        }
+      };
+
+      // ============================================================
+      // 8. EVENT LISTENERS & CONTRIBUTE MODAL
+      // ============================================================
+      const copyToClipboard = (text, feedbackLabel) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          document.getElementById('contributeFeedback').textContent = feedbackLabel;
+          setTimeout(() => { document.getElementById('contributeFeedback').textContent = ''; }, 2200);
+        } catch {}
+      };
+
+      document.getElementById('btnCopyMessage').addEventListener('click', () => {
+        copyToClipboard(document.getElementById('supportMessageText').textContent.trim(), 'Message copied!');
+      });
+      document.getElementById('btnCopyUpi').addEventListener('click', () => {
+        copyToClipboard('mdkamranbasit-1@okicici', 'UPI ID copied!');
+      });
+
+      document.getElementById('qrFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = document.getElementById('qrPreviewImg');
+        img.src = url;
+        img.classList.remove('hidden');
+        document.getElementById('qrPlaceholderSvg').classList.add('hidden');
+      });
+
+      const openContribute = () => document.getElementById('contributeModal').classList.remove('hidden');
+      document.getElementById('btnContribute').addEventListener('click', openContribute);
+      document.getElementById('btnMenuContribute').addEventListener('click', openContribute);
+      document.getElementById('btnCloseContribute').addEventListener('click', () => document.getElementById('contributeModal').classList.add('hidden'));
+
+      document.querySelectorAll('[data-select-mode]').forEach(el => el.addEventListener('click', () => {
+        state.mode = el.dataset.selectMode; saveJSON('mode', state.mode); syncUI();
+      }));
+      document.querySelectorAll('.mode-pill').forEach(el => el.addEventListener('click', () => {
+        state.mode = el.dataset.mode; saveJSON('mode', state.mode); syncUI();
+      }));
+      document.querySelectorAll('[data-select-char]').forEach(el => el.addEventListener('click', () => {
+        state.character = el.dataset.selectChar; saveJSON('character', state.character); syncUI();
+      }));
+
+      document.getElementById('customTextInput').addEventListener('input', (e) => {
+        state.customText = e.target.value; saveJSON('customText', state.customText); syncUI();
+      });
+      document.getElementById('customTargetInput').addEventListener('input', (e) => {
+        state.customTarget = Number(e.target.value) || 0; saveJSON('customTarget', state.customTarget); syncUI();
+      });
+      document.querySelectorAll('.preset-target').forEach(btn => btn.addEventListener('click', () => {
+        state.customTarget = Number(btn.dataset.targetPreset); saveJSON('customTarget', state.customTarget); syncUI();
+      }));
+
+      const toggleHazard = () => {
+        state.hazard = state.hazard === 'fire' ? 'river' : 'fire';
+        saveJSON('hazard', state.hazard); syncUI();
+      };
+      document.getElementById('btnHazard').addEventListener('click', toggleHazard);
+      document.getElementById('menuHazardToggle').addEventListener('click', toggleHazard);
+
+      const toggleTapAnywhere = () => {
+        state.tapAnywhere = !state.tapAnywhere;
+        saveJSON('tapAnywhere', state.tapAnywhere); syncUI();
+      };
+      document.getElementById('btnTapAnywhereToggle').addEventListener('click', toggleTapAnywhere);
+      document.getElementById('menuTapToggle').addEventListener('click', toggleTapAnywhere);
+
+      document.getElementById('menuHapticToggle').addEventListener('click', () => {
+        state.haptic = !state.haptic; saveJSON('haptic', state.haptic); syncUI();
+      });
+
+      document.getElementById('btnStart').addEventListener('click', () => {
+        state.started = true;
+        document.getElementById('menuModal').classList.add('hidden');
+        document.getElementById('hudTop').classList.remove('hidden');
+        document.getElementById('hudBottom').classList.remove('hidden');
+        document.getElementById('modeBar').classList.remove('hidden');
+        syncUI();
+      });
+      document.getElementById('btnMenu').addEventListener('click', () => document.getElementById('menuModal').classList.remove('hidden'));
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        document.getElementById('resetCountPreview').textContent = history.todayCount;
+        document.getElementById('resetModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCancelReset').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        history.todayCount = 0; saveJSON('history', history); syncUI();
+        document.getElementById('resetModal').classList.add('hidden');
+      });
+
+      document.getElementById('dhikrButton').addEventListener('pointerdown', (e) => {
+        e.preventDefault(); triggerDhikrJump();
+      });
+
+      // Tap-anywhere lower play area support
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state.started) return;
+        if (!state.tapAnywhere && e.clientY > height * 0.55) return;
+        e.preventDefault(); triggerDhikrJump();
+      });
+
+      // ============================================================
+      // 9. ANIMATION LOOP
+      // ============================================================
+      let lastTime = performance.now();
+      const loop = (now) => {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        state.time += dt;
+
+        for (const c of state.clouds) c.x += c.speed * dt;
+        for (const e of state.embers) {
+          e.life += dt * 0.65; e.y += e.vy * dt; e.x += e.vx * dt;
+          if (e.life >= 1) { e.life = 0; e.x = Math.random() * width; e.y = Math.random() * 20; }
+        }
+
+        let jumpOffsetY = 0;
+        if (state.isJumping) {
+          state.jumpProgress += dt / state.jumpDuration;
+          if (state.jumpProgress >= 1) {
+            state.jumpProgress = 1; state.isJumping = false; state.worldX = state.jumpEndX;
+            if (state.queuedJumps > 0) { state.queuedJumps -= 1; startNextJump(); }
+          } else {
+            const p = state.jumpProgress;
+            jumpOffsetY = -4 * state.jumpHeight * p * (1 - p);
+            state.worldX = state.jumpStartX + (state.jumpEndX - state.jumpStartX) * p;
+          }
+        } else {
+          state.worldX += (state.targetWorldX - state.worldX) * Math.min(1, dt * 8);
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 180 * dt; p.alpha -= dt / p.life;
+          if (p.alpha <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.lanterns.length - 1; i >= 0; i--) {
+          const l = state.lanterns[i];
+          l.y += l.vy * dt; l.x += Math.sin(state.time * 2 + l.sway) * 16 * dt; l.alpha -= dt * 0.22;
+          if (l.alpha <= 0 || l.y < -40) state.lanterns.splice(i, 1);
+        }
+
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 55 * dt; ft.alpha -= dt / ft.life;
+          if (ft.alpha <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        const groundY = getGroundY();
+        drawDynamicSky(history.todayCount % 100);
+        drawHazard(groundY);
+        drawStones(groundY);
+        drawCharacter(getAnchorX(), groundY + 4 + jumpOffsetY, state.isJumping);
+        drawFX();
+
+        requestAnimationFrame(loop);
+      };
+
+      syncUI();
+      window.addEventListener('load', () => requestAnimationFrame(loop));
+    })();
+  </script>
+</body>
+</html>
